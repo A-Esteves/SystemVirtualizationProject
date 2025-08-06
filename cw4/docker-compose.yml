@@ -1,0 +1,45 @@
+version: '3.8'
+
+networks:
+  frontend:
+  backend:
+
+services:
+  entry:
+    image: nginx:alpine
+    ports:
+      - "2024:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - webapp
+    networks:
+      - frontend
+
+  webapp:
+    build: .
+    environment:
+      - NODE_PORT=8009
+      - ELASTIC_URL=http://storage:9200
+    expose:
+      - "8009"
+    depends_on:
+      - storage
+    networks:
+      - frontend
+      - backend
+
+  storage:
+    image: elasticsearch:8.16.1
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    expose:
+      - "9200"
+    networks:
+      - backend
+
+volumes:
+  esdata:

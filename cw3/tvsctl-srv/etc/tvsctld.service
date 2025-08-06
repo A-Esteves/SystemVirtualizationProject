@@ -1,0 +1,13 @@
+# /etc/systemd/system/tvsctld.service
+[Unit]
+Description=TVS Control Daemon
+After=network.target
+
+[Service]
+ExecStart=/opt/isel/tvs/tvsctl-srv/bin/tvsctld
+Restart=always
+User=root
+Group=tvsgrp
+
+[Install]
+WantedBy=multi-user.target
